@@ -109,7 +109,8 @@ def init_db():
         """)
 
         connection.commit()
-
+        
+init_db()
 
 def save_analysis(data, result):
     with get_db_connection() as connection:
