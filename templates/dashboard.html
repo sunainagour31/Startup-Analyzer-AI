@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | Startup Analyzer AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .dashboard-charts {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .chart-card {
+            min-width: 0;
+            padding: 25px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 320px;
+        }
+
+        .doughnut-wrapper {
+            max-width: 420px;
+            margin: auto;
+        }
+
+        .recent-section {
+            margin-top: 30px;
+            overflow-x: auto;
+        }
+
+        .recent-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            min-width: 750px;
+        }
+
+        .recent-table th,
+        .recent-table td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .recent-table th {
+            background: #1b2855;
+            color: white;
+        }
+
+        .recent-table tr:hover {
+            background: #e9edf7;
+        }
+
+        .score {
+            font-weight: bold;
+            color: #4338ca;
+        }
+
+        .potential {
+            font-weight: bold;
+            color: #b77900;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-charts {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-wrapper {
+                height: 280px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>Startup Analyzer AI</h2>
+
+        <div>
+            <a href="/">New Analysis</a>
+            <a href="/history" style="margin-left: 15px;">History</a>
+        </div>
+    </nav>
+
+    <div class="report-container">
+
+        <h1>Startup Analytics Dashboard</h1>
+
+        <p>Visual overview of your saved startup analyses.</p>
+
+        <div class="overview-grid">
+
+            <div class="analysis-card">
+                <h3>Total Analyses</h3>
+                <h1>{{ total_analyses }}</h1>
+            </div>
+
+            <div class="analysis-card">
+                <h3>Average Score</h3>
+                <h1>{{ average_score }}/100</h1>
+            </div>
+
+            <div class="analysis-card">
+                <h3>High Potential</h3>
+                <h1>{{ high_potential }}</h1>
+            </div>
+
+            <div class="analysis-card">
+                <h3>Moderate Potential</h3>
+                <h1>{{ moderate_potential }}</h1>
+            </div>
+
+        </div>
+
+        {% if records %}
+
+        <div class="dashboard-charts">
+
+            <div class="analysis-card chart-card">
+
+                <h2>Startup Feasibility Score Comparison</h2>
+
+                <div class="chart-wrapper">
+                    <canvas id="scoreChart"></canvas>
+                </div>
+
+            </div>
+
+            <div class="analysis-card chart-card">
+
+                <h2>Feasibility Distribution</h2>
+
+                <div class="chart-wrapper doughnut-wrapper">
+                    <canvas id="feasibilityChart"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="analysis-card" style="margin-top: 25px;">
+            <h2>No Analysis Data</h2>
+            <p>Analyze a startup idea first to see your dashboard charts.</p>
+        </div>
+
+        {% endif %}
+
+        <!-- Recent Startup Analyses -->
+
+        <div class="analysis-card recent-section">
+
+            <h2>Recent Startup Analyses</h2>
+
+            <p>Your latest 5 analyzed startup ideas.</p>
+
+            {% if records %}
+
+            <table class="recent-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Startup Idea</th>
+                        <th>Industry</th>
+                        <th>Customers</th>
+                        <th>Location</th>
+                        <th>Score</th>
+                        <th>Result</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in records[:5] %}
+
+                    <tr>
+                        <td>{{ record['id'] }}</td>
+
+                        <td>{{ record['idea'] }}</td>
+
+                        <td>{{ record['industry'] }}</td>
+
+                        <td>{{ record['customers'] }}</td>
+
+                        <td>{{ record['location'] }}</td>
+
+                        <td class="score">
+                            {{ record['overall_score'] }}/100
+                        </td>
+
+                        <td class="potential">
+                            {{ record['feasibility'] }}
+                        </td>
+
+                        <td>{{ record['created_at'] }}</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            {% else %}
+
+            <p>No startup analyses available yet.</p>
+
+            {% endif %}
+
+            <a href="/history" class="btn"
+               style="display: inline-block; margin-top: 20px;">
+                View All History
+            </a>
+
+        </div>
+
+        <a href="/" class="btn"
+           style="display: inline-block; margin-top: 25px;">
+            Analyze Another Idea
+        </a>
+
+    </div>
+
+    {% if records %}
+
+    <script>
+
+        const startupLabels = {{ chart_labels | tojson }};
+        const startupScores = {{ chart_scores | tojson }};
+
+        const highCount = {{ high_potential }};
+        const moderateCount = {{ moderate_potential }};
+        const lowCount = {{ needs_improvement }};
+
+        // Bar Chart
+
+        new Chart(document.getElementById("scoreChart"), {
+
+            type: "bar",
+
+            data: {
+                labels: startupLabels,
+
+                datasets: [{
+                    label: "Feasibility Score",
+                    data: startupScores,
+                    backgroundColor: "#6366f1",
+                    borderRadius: 6,
+                    maxBarThickness: 65
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            stepSize: 20
+                        }
+                    }
+                }
+            }
+
+        });
+
+        // Doughnut Chart
+
+        new Chart(document.getElementById("feasibilityChart"), {
+
+            type: "doughnut",
+
+            data: {
+                labels: [
+                    "High Potential",
+                    "Moderate Potential",
+                    "Needs Improvement"
+                ],
+
+                datasets: [{
+                    data: [
+                        highCount,
+                        moderateCount,
+                        lowCount
+                    ],
+
+                    backgroundColor: [
+                        "#22c55e",
+                        "#f59e0b",
+                        "#ef4444"
+                    ],
+
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "65%",
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+
+        });
+
+    </script>
+
+    {% endif %}
+
+</body>
+</html>

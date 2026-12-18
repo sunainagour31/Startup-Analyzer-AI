@@ -1,0 +1,734 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Startup Analysis Report | Startup Analyzer AI</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        /* ==============================
+           REPORT ACTIONS
+        ============================== */
+
+        .report-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+            margin-bottom: 35px;
+        }
+
+        .download-button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.2s ease;
+        }
+
+        .download-button:hover {
+            background: #1d4ed8;
+        }
+
+        /* ==============================
+           ANALYSIS STATUS
+        ============================== */
+
+        .analysis-status {
+            padding: 18px 22px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid #bfdbfe;
+            background: #eff6ff;
+        }
+
+        .analysis-status h3 {
+            margin-top: 0;
+            margin-bottom: 8px;
+            color: #1e40af;
+        }
+
+        .analysis-status p {
+            margin-bottom: 0;
+            color: #334155;
+            line-height: 1.7;
+        }
+
+        .ai-status {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+        }
+
+        .ai-status h3 {
+            color: #047857;
+        }
+
+        .fallback-status {
+            background: #fff7ed;
+            border-color: #fed7aa;
+        }
+
+        .fallback-status h3 {
+            color: #c2410c;
+        }
+
+        /* ==============================
+           REPORT CONTENT
+        ============================== */
+
+        .score-explanation {
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 10px;
+            line-height: 1.7;
+        }
+
+        .score-card .score-explanation {
+            max-width: 700px;
+            margin: 12px auto;
+        }
+
+        .report-section-text {
+            line-height: 1.8;
+            color: #334155;
+            white-space: pre-line;
+        }
+
+        .budget-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .budget-table th,
+        .budget-table td {
+            padding: 13px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        .budget-table th {
+            background: #eff6ff;
+            color: #1e40af;
+        }
+
+        .empty-message {
+            color: #64748b;
+            font-style: italic;
+        }
+
+        /* ==============================
+           PROFESSIONAL PRINT REPORT
+        ============================== */
+
+        @media print {
+
+            @page {
+                size: A4;
+                margin: 14mm 13mm 15mm 13mm;
+            }
+
+            html,
+            body {
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                color: #1e293b !important;
+                font-size: 10pt !important;
+                line-height: 1.5 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            body {
+                font-family: Arial, Helvetica, sans-serif !important;
+            }
+
+            /* Hide website navigation and buttons */
+
+            .navbar,
+            .hero,
+            .report-actions,
+            footer {
+                display: none !important;
+            }
+
+            /* Main report width */
+
+            .report-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            /* Report sections */
+
+            .report-card,
+            .score-card,
+            .notice,
+            .analysis-status {
+                width: 100% !important;
+                margin: 0 0 16px 0 !important;
+                padding: 14px !important;
+                background: #ffffff !important;
+                box-shadow: none !important;
+                border: 1px solid #dbe3ee !important;
+                border-radius: 7px !important;
+                break-inside: auto !important;
+                page-break-inside: auto !important;
+            }
+
+            /* Section headings */
+
+            .report-card h2,
+            .score-card h2,
+            .notice h3,
+            .analysis-status h3 {
+                color: #172554 !important;
+                font-size: 15pt !important;
+                margin-top: 0 !important;
+                margin-bottom: 12px !important;
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+
+            .report-card h3,
+            .analysis-box h3 {
+                color: #1e40af !important;
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+
+            /* Keep small content blocks together */
+
+            .analysis-box,
+            .info-box,
+            .budget-table tr {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                box-shadow: none !important;
+            }
+
+            /* Grid layouts */
+
+            .analysis-grid,
+            .overview-grid {
+                gap: 10px !important;
+            }
+
+            /* Text readability */
+
+            .report-section-text,
+            .analysis-box p,
+            .info-box p,
+            .recommendation-list,
+            .notice p {
+                color: #334155 !important;
+                font-size: 9.5pt !important;
+                line-height: 1.6 !important;
+            }
+
+            /* Overall score */
+
+            .score-card {
+                text-align: center !important;
+            }
+
+            .score-circle {
+                margin-left: auto !important;
+                margin-right: auto !important;
+                print-color-adjust: exact !important;
+                -webkit-print-color-adjust: exact !important;
+            }
+
+            /* Progress indicators */
+
+            .progress-fill,
+            .budget-fill {
+                print-color-adjust: exact !important;
+                -webkit-print-color-adjust: exact !important;
+            }
+
+            /* Tables */
+
+            .budget-table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                font-size: 9pt !important;
+            }
+
+            .budget-table th {
+                background: #eff6ff !important;
+                color: #1e40af !important;
+                print-color-adjust: exact !important;
+                -webkit-print-color-adjust: exact !important;
+            }
+
+            .budget-table th,
+            .budget-table td {
+                padding: 9px !important;
+                border: 1px solid #dbe3ee !important;
+            }
+
+            /* Lists */
+
+            .recommendation-list {
+                padding-left: 22px !important;
+            }
+
+            .recommendation-list li {
+                margin-bottom: 7px !important;
+                break-inside: avoid !important;
+            }
+
+            /* Links */
+
+            a {
+                color: inherit !important;
+                text-decoration: none !important;
+            }
+
+            /* Avoid unwanted shadows */
+
+            * {
+                box-shadow: none !important;
+                text-shadow: none !important;
+            }
+        }
+
+        /* ==============================
+           SMALL SCREEN SUPPORT
+        ============================== */
+
+        @media screen and (max-width: 600px) {
+
+            .report-actions {
+                flex-direction: column;
+            }
+
+            .download-button {
+                text-align: center;
+                width: 100%;
+            }
+
+            .budget-table {
+                font-size: 13px;
+            }
+
+            .budget-table th,
+            .budget-table td {
+                padding: 9px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <h2>Startup <span>Analyzer AI</span></h2>
+    <a href="/">New Analysis</a>
+</nav>
+
+<section class="hero">
+    <h1>Your Startup Analysis Report</h1>
+    <p>Understand your startup idea with structured feasibility insights.</p>
+</section>
+
+<main class="report-container">
+
+    <!-- ANALYSIS STATUS -->
+
+{% if result.get('analysis_type', result.get('analysis_mode', '')) == 'Gemini AI Analysis' %}    <section class="analysis-status ai-status">
+        <h3>✓ Gemini AI Analysis Completed</h3>
+        <p>Your startup has been evaluated using Gemini AI with feasibility scores, market insights and business recommendations.</p>
+        <p><strong>Analysis Mode:</strong> {{ result.get('analysis_type', result.get('analysis_mode', 'Gemini AI Analysis')) }}</p>
+    </section>
+    {% else %}
+    <section class="analysis-status fallback-status"> 
+        <h3>⚠ Rule-Based Fallback Analysis</h3>
+        <p>Gemini AI could not generate the analysis. Preliminary insights have been generated using the built-in rule-based system.</p>
+    </section>
+    {% endif %}
+
+
+    <!-- STARTUP OVERVIEW -->
+
+    <section class="report-card">
+        <h2>Startup Overview</h2>
+
+        <div class="overview-grid">
+
+            <div class="info-box">
+                <label>Startup Name</label>
+                <p>{{ result.startup_name|default('Not available') }}</p>
+            </div>
+
+            <div class="info-box">
+                <label>Startup Idea</label>
+                <p>{{ result.idea|default(result.startup_idea|default('Not available')) }}</p>
+            </div>
+
+            <div class="info-box">
+                <label>Industry</label>
+                <p>{{ result.industry|default('Not available') }}</p>
+            </div>
+
+            <div class="info-box">
+                <label>Target Customers</label>
+                <p>{{ result.customers|default(result.target_audience|default('Not available')) }}</p>
+            </div>
+
+            <div class="info-box">
+                <label>Location</label>
+                <p>{{ result.location|default('Not available') }}</p>
+            </div>
+
+            <div class="info-box">
+                <label>Estimated Budget</label>
+                <p>{{ result.budget|default(result.estimated_budget|default('Not available')) }}</p>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- EXECUTIVE SUMMARY -->
+
+    <section class="report-card">
+        <h2>Executive Summary</h2>
+
+        <p class="report-section-text">
+            {{ result.executive_summary|default('Executive summary is not available for this analysis.') }}
+        </p>
+    </section>
+
+
+    <!-- FEASIBILITY SCORES -->
+
+    <section class="report-card">
+        <h2>AI-Based Feasibility Analysis</h2>
+
+        <p>
+            Your startup idea is evaluated across seven important business dimensions.
+            Each category receives a score out of 100.
+        </p>
+
+        <div class="analysis-grid">
+
+            <div class="analysis-box">
+                <h3>Problem-Solution Fit</h3>
+                <h2>{{ result.problem_score|default(0) }}/100</h2>
+                <div class="progress">
+                    <div class="progress-fill" style="width: {{ result.problem_score|default(0) }}%"></div>
+                </div>
+                <p>{{ result.get('score_explanations', {}).get('problem', result.problem_fit|default('')) }}</p>
+            </div>
+
+            <div class="analysis-box">
+                <h3>Industry / Market Potential</h3>
+                <h2>{{ result.industry_score|default(0) }}/100</h2>
+                <div class="progress">
+                    <div class="progress-fill" style="width: {{ result.industry_score|default(0) }}%"></div>
+                </div>
+                <p>{{ result.get('score_explanations', {}).get('industry', '') }}</p>
+            </div>
+
+            <div class="analysis-box">
+                <h3>Target Customer Demand</h3>
+                <h2>{{ result.customer_score|default(0) }}/100</h2>
+                <div class="progress">
+                    <div class="progress-fill" style="width: {{ result.customer_score|default(0) }}%"></div>
+                </div>
+                <p>{{ result.get('score_explanations', {}).get('customers', '') }}</p>
+            </div>
+
+            <div class="analysis-box">
+                <h3>Location Suitability</h3>
+                <h2>{{ result.location_score|default(0) }}/100</h2>
+                <div class="progress">
+                    <div class="progress-fill" style="width: {{ result.location_score|default(0) }}%"></div>
+                </div>
+                <p>{{ result.get('score_explanations', {}).get('location', '') }}</p>
+            </div>
+
+            <div class="analysis-box">
+                <h3>Competition</h3>
+                <h2>{{ result.competition_score|default(0) }}/100</h2>
+                <div class="progress">
+                    <div class="progress-fill" style="width: {{ result.competition_score|default(0) }}%"></div>
+                </div>
+                <p>{{ result.get('score_explanations', {}).get('competition', '') }}</p>
+            </div>
+
+            <div class="analysis-box">
+                <h3>Revenue Model</h3>
+                <h2>{{ result.revenue_model_score|default(0) }}/100</h2>
+                <div class="progress">
+                    <div class="progress-fill" style="width: {{ result.revenue_model_score|default(0) }}%"></div>
+                </div>
+                <p>{{ result.get('score_explanations', {}).get('revenue_model', '') }}</p>
+            </div>
+
+            <div class="analysis-box">
+                <h3>Scalability</h3>
+                <h2>{{ result.scalability_score|default(0) }}/100</h2>
+                <div class="progress">
+                    <div class="progress-fill" style="width: {{ result.scalability_score|default(0) }}%"></div>
+                </div>
+                <p>{{ result.get('score_explanations', {}).get('scalability', '') }}</p>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- OVERALL SCORE -->
+
+    <section class="score-card">
+        <h2>Overall Feasibility Score</h2>
+
+        <div class="score-circle">
+            <span>{{ result.overall_score|default(0) }}</span>
+            <small>/100</small>
+        </div>
+
+        <h3>{{ result.feasibility|default('Assessment Pending') }}</h3>
+
+        <p>
+            Overall score is calculated as the average of the seven feasibility category scores.
+        </p>
+    </section>
+
+
+    <!-- BUSINESS MODEL -->
+
+    <section class="report-card">
+        <h2>Business Model</h2>
+
+        <p class="report-section-text">
+            {{ result.business_model|default('Business model details are not available.') }}
+        </p>
+    </section>
+
+
+    <!-- MARKET ANALYSIS -->
+
+    <section class="report-card">
+        <h2>Market Analysis</h2>
+
+        <div class="analysis-grid">
+            {% for item in result.market_analysis|default([]) %}
+            <div class="analysis-box">
+                <p>{{ item }}</p>
+            </div>
+            {% else %}
+            <p class="empty-message">Market analysis is not available.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+
+    <!-- COMPETITOR ANALYSIS -->
+
+    <section class="report-card">
+        <h2>Competitor Analysis</h2>
+
+        <div class="analysis-grid">
+            {% for item in result.competitor_analysis|default([]) %}
+            <div class="analysis-box">
+                <p>{{ item }}</p>
+            </div>
+            {% else %}
+            <p class="empty-message">Competitor analysis is not available.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+
+    <!-- SWOT ANALYSIS -->
+
+    <section class="report-card">
+        <h2>SWOT Analysis</h2>
+
+        <div class="analysis-grid">
+
+            <div class="analysis-box">
+                <h3>Strengths</h3>
+                <ul class="recommendation-list">
+                    {% for item in result.strengths|default([]) %}
+                    <li>{{ item }}</li>
+                    {% else %}
+                    <li>Not available</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="analysis-box">
+                <h3>Weaknesses</h3>
+                <ul class="recommendation-list">
+                    {% for item in result.weaknesses|default([]) %}
+                    <li>{{ item }}</li>
+                    {% else %}
+                    <li>Not available</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="analysis-box">
+                <h3>Opportunities</h3>
+                <ul class="recommendation-list">
+                    {% for item in result.opportunities|default([]) %}
+                    <li>{{ item }}</li>
+                    {% else %}
+                    <li>Not available</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="analysis-box">
+                <h3>Threats</h3>
+                <ul class="recommendation-list">
+                    {% for item in result.threats|default([]) %}
+                    <li>{{ item }}</li>
+                    {% else %}
+                    <li>Not available</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- BUDGET PLAN -->
+
+    <section class="report-card">
+        <h2>Estimated Budget Allocation</h2>
+
+        {% if result.budget_plan %}
+        <table class="budget-table">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Allocation</th>
+                    <th>Estimated Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in result.budget_plan %}
+                <tr>
+                    <td>{{ item.category }}</td>
+                    <td>{{ item.percentage }}%</td>
+                    <td>₹{{ item.amount }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if result.budget_plan_note %}
+        <p class="score-explanation">{{ result.budget_plan_note }}</p>
+        {% endif %}
+
+        {% else %}
+        <p class="empty-message">Budget allocation is not available.</p>
+        {% endif %}
+    </section>
+
+
+    <!-- RISK ASSESSMENT -->
+
+    <section class="report-card">
+        <h2>Risk Assessment</h2>
+
+        <p class="report-section-text">
+            {{ result.risk_assessment|default('Risk assessment is not available.') }}
+        </p>
+    </section>
+
+
+    <!-- RECOMMENDATIONS -->
+
+    <section class="report-card">
+        <h2>Recommendations</h2>
+
+        <ul class="recommendation-list">
+            {% for item in result.recommendations|default([]) %}
+            <li>{{ item }}</li>
+            {% else %}
+            <li>No recommendations available.</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+
+    <!-- CONCLUSION -->
+
+    <section class="report-card">
+        <h2>Final Conclusion</h2>
+
+        <p class="report-section-text">
+            {{ result.conclusion|default('Conclusion is not available.') }}
+        </p>
+    </section>
+
+
+    <!-- IMPORTANT NOTE -->
+
+    <section class="notice">
+        <h3>Important Note</h3>
+
+        {% if result.get('analysis_type', result.get('analysis_mode', '')) == 'Gemini AI Analysis' %}
+        <p>
+            This report uses Gemini AI to generate feasibility scores and startup insights.
+            AI-generated information may contain inaccuracies. Competitor details, prices,
+            market statistics and business assumptions should be independently verified.
+        </p>
+        {% else %}
+        <p>
+            This report currently uses an initial rule-based assessment.
+            Scores and findings are preliminary. They are not verified market research
+            or guaranteed predictions of business success. Further research and customer
+            validation are required.
+        </p>
+        {% endif %}
+    </section>
+
+
+    <!-- REPORT ACTIONS -->
+
+    <div class="report-actions">
+
+        <a href="{{ url_for('download_pdf') }}" class="download-button">
+            Download PDF Report
+        </a>
+
+        <button type="button" class="download-button" onclick="window.print()">
+            Print Report
+        </button>
+
+        <a href="/" class="back-button">
+            Analyze Another Idea
+        </a>
+
+    </div>
+
+</main>
+
+<footer>
+    <p>© 2026 Startup Analyzer AI | Project Prototype</p>
+</footer>
+
+</body>
+</html>

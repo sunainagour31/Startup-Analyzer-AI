@@ -1,0 +1,441 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare Startups | Startup Analyzer AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .compare-container {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 25px;
+        }
+
+        .compare-heading {
+            margin-bottom: 25px;
+        }
+
+        .compare-heading h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .compare-heading p {
+            color: #64748b;
+        }
+
+        .selection-box, .result-card, .chart-box {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+        }
+
+        .startup-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+
+        .startup-option:hover {
+            border-color: #2563eb;
+            background: #f8fafc;
+        }
+
+        .startup-option input {
+            margin-top: 5px;
+            width: 17px;
+            height: 17px;
+        }
+
+        .startup-option strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .startup-option small {
+            color: #64748b;
+        }
+
+        .compare-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .compare-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .startup-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .result-card h2 {
+            font-size: 21px;
+            margin-bottom: 12px;
+        }
+
+        .score {
+            font-size: 34px;
+            font-weight: 700;
+            color: #2563eb;
+            margin: 10px 0;
+        }
+
+        .potential {
+            display: inline-block;
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .detail {
+            margin: 12px 0;
+            line-height: 1.6;
+            color: #475569;
+            overflow-wrap: anywhere;
+        }
+
+        .detail strong {
+            color: #1e293b;
+        }
+
+        .score-row {
+            margin: 16px 0;
+        }
+
+        .score-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 7px;
+            font-size: 14px;
+        }
+
+        .progress {
+            height: 9px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #2563eb;
+            border-radius: 10px;
+        }
+
+        .chart-box h2 {
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin: 10px 0 25px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media(max-width: 600px) {
+            .compare-container {
+                padding: 15px;
+            }
+
+            .compare-heading h1 {
+                font-size: 24px;
+            }
+
+            .chart-container {
+                height: 280px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">Startup Analyzer AI</div>
+    <div>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('history') }}">History</a>
+        <a href="{{ url_for('compare_startups') }}">Compare</a>
+    </div>
+</nav>
+
+<div class="compare-container">
+
+    <div class="compare-heading">
+        <h1>Compare Startups</h1>
+        <p>Compare startup performance and evaluate business opportunities side by side.</p>
+    </div>
+
+    <div class="selection-box">
+        <h2>Select Startups</h2>
+        <p class="detail">Choose any 2 or 3 startup analyses for comparison.</p>
+
+        <form method="POST" action="{{ url_for('compare_startups') }}" id="compareForm">
+
+            <div id="startupList">
+                {% for item in analyses %}
+                <label class="startup-option">
+                    <input
+                        type="checkbox"
+                        name="analysis_ids"
+                        value="{{ item.id }}"
+                        class="startup-checkbox"
+                        {% if compared and item.id in compared|map(attribute='id')|list %}checked{% endif %}
+                    >
+
+                    <span>
+                        <strong>{{ item.startup_name }}</strong>
+                        <small>
+                            ID: {{ item.id }} |
+                            {{ item.industry }} |
+                            Score: {{ item.overall_score }}/100 |
+                            {{ item.feasibility }}
+                        </small>
+                    </span>
+                </label>
+                {% endfor %}
+            </div>
+
+            <p id="selectionCount" class="detail">0 startups selected</p>
+
+            <button type="submit" class="compare-btn">
+                Compare Startups
+            </button>
+        </form>
+    </div>
+
+    {% if compared %}
+
+    <h2 style="margin-bottom:20px;">Comparison Results</h2>
+
+    <div class="chart-box">
+        <h2>Overall Performance Comparison</h2>
+        <div class="chart-container">
+            <canvas id="overallChart"></canvas>
+        </div>
+    </div>
+
+    <div class="startup-grid">
+
+        {% for item in compared %}
+        {% set result = item.result or {} %}
+
+        <div class="result-card">
+
+            <h2>{{ item.startup_name }}</h2>
+
+            <div class="score">
+                {{ item.overall_score }}/100
+            </div>
+
+            <span class="potential">{{ item.feasibility }}</span>
+
+            <div class="detail">
+                <strong>Industry:</strong><br>
+                {{ item.industry }}
+            </div>
+
+            <div class="detail">
+                <strong>Startup Idea:</strong><br>
+                {{ result.get('idea', result.get('startup_idea', 'Not available')) }}
+            </div>
+
+            <div class="detail">
+                <strong>Target Customers:</strong><br>
+                {{ result.get('customers', result.get('target_audience', 'Not available')) }}
+            </div>
+
+            <div class="detail">
+                <strong>Budget:</strong>
+                {{ result.get('budget', result.get('estimated_budget', 'Not available')) }}
+            </div>
+
+            <div class="detail">
+                <strong>Location:</strong>
+                {{ result.get('location', 'Not available') }}
+            </div>
+
+            <hr style="border:0; border-top:1px solid #e2e8f0; margin:20px 0;">
+
+            <h3>Feasibility Scores</h3>
+
+            {% set score_items = [
+                ('Problem-Solution Fit', 'problem_score'),
+                ('Market Potential', 'industry_score'),
+                ('Customer Demand', 'customer_score'),
+                ('Location Suitability', 'location_score'),
+                ('Competition', 'competition_score'),
+                ('Revenue Model', 'revenue_model_score'),
+                ('Scalability', 'scalability_score')
+            ] %}
+
+            {% for label, key in score_items %}
+                {% set score = result.get(key, 0) | int %}
+                <div class="score-row">
+                    <div class="score-label">
+                        <span>{{ label }}</span>
+                        <strong>{{ score }}/100</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill" style="width:{{ [[score, 0]|max, 100]|min }}%;"></div>
+                    </div>
+                </div>
+            {% endfor %}
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <div class="chart-box">
+        <h2>Feasibility Score Comparison</h2>
+        <div class="chart-container">
+            <canvas id="feasibilityChart"></canvas>
+        </div>
+    </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('dashboard') }}" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+<script>
+    const checkboxes = document.querySelectorAll(".startup-checkbox");
+    const countText = document.getElementById("selectionCount");
+
+    function updateSelection() {
+        const checked = document.querySelectorAll(".startup-checkbox:checked");
+
+        countText.textContent = checked.length + " startups selected";
+
+        checkboxes.forEach(box => {
+            box.disabled = checked.length >= 3 && !box.checked;
+        });
+    }
+
+    checkboxes.forEach(box => {
+        box.addEventListener("change", updateSelection);
+    });
+
+    updateSelection();
+</script>
+
+{% if compared %}
+<script>
+    const startupNames = {{ compared | map(attribute='startup_name') | list | tojson }};
+    const overallScores = {{ compared | map(attribute='overall_score') | list | tojson }};
+
+    const scoreLabels = [
+        "Problem-Solution Fit",
+        "Market Potential",
+        "Customer Demand",
+        "Location Suitability",
+        "Competition",
+        "Revenue Model",
+        "Scalability"
+    ];
+
+    const feasibilityData = [
+        {% for item in compared %}
+        {% set result = item.result or {} %}
+        [
+            {{ result.get('problem_score', 0) | int }},
+            {{ result.get('industry_score', 0) | int }},
+            {{ result.get('customer_score', 0) | int }},
+            {{ result.get('location_score', 0) | int }},
+            {{ result.get('competition_score', 0) | int }},
+            {{ result.get('revenue_model_score', 0) | int }},
+            {{ result.get('scalability_score', 0) | int }}
+        ]{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    new Chart(document.getElementById("overallChart"), {
+        type: "bar",
+        data: {
+            labels: startupNames,
+            datasets: [{
+                label: "Overall Score",
+                data: overallScores,
+                backgroundColor: ["#2563eb", "#0d9488", "#f59e0b"]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        stepSize: 20
+                    }
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById("feasibilityChart"), {
+        type: "bar",
+        data: {
+            labels: scoreLabels,
+            datasets: startupNames.map((name, index) => ({
+                label: name,
+                data: feasibilityData[index],
+                backgroundColor: ["#2563eb", "#0d9488", "#f59e0b"][index]
+            }))
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        stepSize: 20
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+
+</body>
+</html>

@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis History | Startup Analyzer AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>Startup Analyzer AI</h2>
+
+        <div>
+            <a href="/">New Analysis</a>
+            <a href="/dashboard" style="margin-left: 15px;">Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="report-container">
+
+        <h1>Analysis History</h1>
+
+        <p>View and manage your previously analyzed startup ideas.</p>
+
+        {% if analyses %}
+
+        <div style="overflow-x: auto;">
+
+            <table style="width: 100%; border-collapse: collapse; margin-top: 25px;">
+
+                <thead>
+                    <tr style="background: #eef2ff;">
+                        <th style="padding: 14px;">ID</th>
+                        <th style="padding: 14px;">Startup Name</th>
+                        <th style="padding: 14px;">Startup Idea</th>
+                        <th style="padding: 14px;">Industry</th>
+                        <th style="padding: 14px;">Score</th>
+                        <th style="padding: 14px;">Result</th>
+                        <th style="padding: 14px;">Date</th>
+                        <th style="padding: 14px;">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in analyses %}
+
+                    <tr>
+                        <td style="padding: 14px;">
+                            {{ record['id'] }}
+                        </td>
+
+                        <td style="padding: 14px;">
+                            {{ record['startup_name'] }}
+                        </td>
+
+                        <td style="padding: 14px;">
+                            {{ record['startup_idea'] }}
+                        </td>
+
+                        <td style="padding: 14px;">
+                            {{ record['industry'] }}
+                        </td>
+
+                        <td style="padding: 14px;">
+                            {{ record['overall_score'] }}/100
+                        </td>
+
+                        <td style="padding: 14px;">
+                            {{ record['feasibility'] }}
+                        </td>
+
+                        <td style="padding: 14px;">
+                            {{ record['created_at'] }}
+                        </td>
+
+                        <td style="padding: 14px;">
+
+                            <form action="{{ url_for('delete_analysis', analysis_id=record['id']) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Are you sure you want to delete this analysis?');">
+
+                                <button type="submit"
+                                        style="background: #dc3545; color: white; padding: 8px 14px; border: none; border-radius: 5px; cursor: pointer;">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <p style="margin-top: 30px;">
+            No analysis history found. Analyze your first startup idea!
+        </p>
+
+        {% endif %}
+
+        <a href="/" class="btn"
+           style="display: inline-block; margin-top: 25px;">
+            Analyze Another Idea
+        </a>
+
+    </div>
+
+</body>
+</html>
