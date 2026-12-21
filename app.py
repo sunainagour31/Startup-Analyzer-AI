@@ -218,9 +218,11 @@ def get_fallback_insights(data):
     execution_score = 60
 
     food_delivery = any(word in combined for word in [
-        "food", "restaurant", "delivery", "home chef", "homemade meal",
-        "tiffin", "cloud kitchen", "foodtech", "food technology"
-    ])
+    "food delivery", "meal delivery", "prepared food",
+    "prepared meals", "restaurant", "home chef",
+    "homemade meal", "tiffin", "cloud kitchen",
+    "foodtech", "food technology", "cooked meals"
+])
 
     if any(word in combined for word in [
         "ai", "artificial intelligence", "automation",
