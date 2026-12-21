@@ -109,8 +109,10 @@ def init_db():
         """)
 
         connection.commit()
-        
+
+
 init_db()
+
 
 def save_analysis(data, result):
     with get_db_connection() as connection:
@@ -218,11 +220,9 @@ def get_fallback_insights(data):
     execution_score = 60
 
     food_delivery = any(word in combined for word in [
-    "food delivery", "meal delivery", "prepared food",
-    "prepared meals", "restaurant", "home chef",
-    "homemade meal", "tiffin", "cloud kitchen",
-    "foodtech", "food technology", "cooked meals"
-])
+        "food", "restaurant", "delivery", "home chef", "homemade meal",
+        "tiffin", "cloud kitchen", "foodtech", "food technology"
+    ])
 
     if any(word in combined for word in [
         "ai", "artificial intelligence", "automation",
@@ -1057,14 +1057,15 @@ def generate_pdf(result):
 
     register_font("StartupRegular", [
         os.path.join(fonts_dir, "DejaVuSans.ttf"),
+        os.path.join(fonts_dir, "Inter-Regular.ttf"),
         os.path.join(windows_fonts, "segoeui.ttf")
     ])
 
     register_font("StartupBold", [
         os.path.join(fonts_dir, "DejaVuSans-Bold.ttf"),
+        os.path.join(fonts_dir, "Inter-Bold.ttf"),
         os.path.join(windows_fonts, "segoeuib.ttf")
     ])
-
     FONT = (
         "StartupRegular"
         if "StartupRegular" in pdfmetrics.getRegisteredFontNames()
