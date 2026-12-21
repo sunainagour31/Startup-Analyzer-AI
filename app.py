@@ -1054,12 +1054,12 @@ def generate_pdf(result):
         return False
 
     register_font("StartupRegular", [
-        os.path.join(fonts_dir, "Inter-Regular.ttf"),
+        os.path.join(fonts_dir, "DejaVuSans.ttf"),
         os.path.join(windows_fonts, "segoeui.ttf")
     ])
 
     register_font("StartupBold", [
-        os.path.join(fonts_dir, "Inter-Bold.ttf"),
+        os.path.join(fonts_dir, "DejaVuSans-Bold.ttf"),
         os.path.join(windows_fonts, "segoeuib.ttf")
     ])
 
